@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goa Skill-Bot: SDG Prototype</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom font and scroll behavior */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+        /* Custom scrollbar for chat area */
+        #chat-messages {
+            max-height: 60vh;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+        /* Style for user input text area to prevent resizing */
+        #user-query {
+            resize: none;
+        }
+        /* Style for select elements */
+        .select-input {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%234b5563'%3e%3cpath d='M7 7l3 3 3-3' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1.5em 1.5em;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+    <header class="bg-white shadow-md p-4 sticky top-0 z-10">
+        <div class="flex justify-between items-center max-w-4xl mx-auto">
+            <h1 class="text-2xl font-bold text-gray-800 flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                Goa Skill-Bot
+            </h1>
+            <div class="flex items-center space-x-3">
+                <span class="text-sm font-medium text-gray-500">SDG 4 & 8</span>
+                <span class="px-3 py-1 bg-indigo-100 text-indigo-600 rounded-full text-xs font-semibold">#LEAPChallenge</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow p-4 max-w-4xl mx-auto w-full">
+        <!-- Mode Selection Buttons -->
+        <div id="mode-selector" class="mb-6 flex justify-center space-x-4">
+            <button id="mode-explainer" class="mode-btn bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-6 rounded-xl shadow-lg transition duration-300 transform hover:scale-105">
+                AI Learning Explainer (SDG 4)
+            </button>
+            <button id="mode-guidance" class="mode-btn bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-6 rounded-xl shadow-lg transition duration-300 transform hover:scale-105">
+                Local Guidance & Career Guide (SDG 8)
+            </button>
+        </div>
+
+        <!-- Mode Display -->
+        <div id="current-mode-display" class="text-center mb-4 p-3 rounded-xl shadow-inner bg-white">
+            <span class="text-sm font-medium text-gray-600">Current Mode: <strong id="mode-name" class="text-gray-800">Menu</strong></span>
+        </div>
+
+        <!-- Chat History -->
+        <div id="chat-container" class="bg-white p-4 rounded-xl shadow-lg mb-6">
+            <div id="chat-messages" class="space-y-4">
+                <div class="flex justify-start">
+                    <div class="bg-indigo-100 text-indigo-800 p-3 rounded-xl max-w-3xl shadow-sm">
+                        <p class="font-bold">Goa Skill-Bot:</p>
+                        <p id="initial-message">Namaste! I am your AI assistant. Choose a mode above to begin.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Area (Form) -->
+        <form id="chat-form" class="bg-white p-6 rounded-xl shadow-xl sticky bottom-0 z-10 w-full">
+            
+            <!-- Structured Prompt Input (Visible in Explainer Mode) -->
+            <div id="structured-input" class="mb-4 hidden">
+                 <h3 class="text-lg font-semibold text-gray-700 mb-3">Structured Prompt Input (Boost your results!)</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- 1. Task -->
+                    <div>
+                        <label for="input-task" class="block text-sm font-medium text-gray-700">1. Task</label>
+                        <select id="input-task" class="select-input mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                            <option value="Explain">Explain</option>
+                            <option value="Summarize">Summarize</option>
+                            <option value="Compare">Compare</option>
+                            <option value="Draft">Draft</option>
+                            <option value="Analyze">Analyze</option>
+                        </select>
+                    </div>
+                    <!-- 2. Context/Role -->
+                    <div>
+                        <label for="input-context" class="block text-sm font-medium text-gray-700">2. Context/Role (Custom Text)</label>
+                        <input type="text" id="input-context" placeholder="e.g., Relate it to Goan culture" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                    </div>
+                    <!-- 3. Format -->
+                    <div>
+                        <label for="input-format" class="block text-sm font-medium text-gray-700">3. Format</label>
+                        <select id="input-format" class="select-input mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                            <option value="Analogy and List">Analogy and List</option>
+                            <option value="Step-by-Step">Step-by-Step</option>
+                            <option value="Table/Chart">Table/Chart</option>
+                            <option value="Short Essay/Paragraph">Short Essay/Paragraph</option>
+                            <option value="Mind Map Outline">Mind Map Outline</option>
+                        </select>
+                    </div>
+                    <!-- 4. Style -->
+                    <div>
+                        <label for="input-style" class="block text-sm font-medium text-gray-700">4. Style</label>
+                        <select id="input-style" class="select-input mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                            <option value="Friendly and Encouraging">Friendly and Encouraging</option>
+                            <option value="Professional and Direct">Professional and Direct</option>
+                            <option value="Motivational">Motivational</option>
+                            <option value="Academic">Academic</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Query Input -->
+            <div class="flex items-center space-x-3">
+                <textarea id="user-query" placeholder="Enter Concept or Query (e.g., sustainable development)" rows="1" class="flex-grow p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm"></textarea>
+                <button type="submit" id="send-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white p-3 rounded-full shadow-lg transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                </button>
+            </div>
+            
+            <button type="button" id="clear-chat-btn" class="mt-3 text-sm text-red-500 hover:text-red-700 font-medium">Clear Chat</button>
+            
+            <div id="error-message" class="text-red-500 mt-2 text-sm font-medium hidden"></div>
+            <div id="loading-indicator" class="mt-2 text-indigo-600 text-sm font-medium hidden">Thinking...</div>
+
+        </form>
+    </main>
+
+    <script type="module">
+        // --- GLOBAL SETUP ---
+        // The API Key is intentionally left blank. The environment will handle the injection for security.
+        const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent"; 
+        const apiKey = ""; // Keep this blank
+
+        const chatMessages = document.getElementById('chat-messages');
+        const chatForm = document.getElementById('chat-form');
+        const userQueryInput = document.getElementById('user-query');
+        const sendBtn = document.getElementById('send-btn');
+        const clearChatBtn = document.getElementById('clear-chat-btn');
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const errorMessage = document.getElementById('error-message');
+        
+        const modeExplainerBtn = document.getElementById('mode-explainer');
+        const modeGuidanceBtn = document.getElementById('mode-guidance');
+        const modeNameDisplay = document.getElementById('mode-name');
+        const structuredInput = document.getElementById('structured-input');
+        
+        let currentMode = 'menu';
+        let chatHistory = [];
+        
+        // Input fields for structured prompting (now select elements)
+        const inputTask = document.getElementById('input-task');
+        const inputContext = document.getElementById('input-context'); // This remains an input for custom text
+        const inputFormat = document.getElementById('input-format');
+        const inputStyle = document.getElementById('input-style');
+
+        // --- UI & MODE MANAGEMENT ---
+
+        function setMode(mode) {
+            currentMode = mode;
+            chatHistory = []; // Clear history on mode switch
+            chatMessages.innerHTML = ''; // Clear chat display
+
+            if (mode === 'explainer') {
+                modeNameDisplay.textContent = 'AI Learning Explainer (SDG 4)';
+                structuredInput.classList.remove('hidden');
+                modeExplainerBtn.classList.remove('bg-indigo-600');
+                modeExplainerBtn.classList.add('bg-indigo-800');
+                modeGuidanceBtn.classList.remove('bg-green-800');
+                modeGuidanceBtn.classList.add('bg-green-600');
+                appendBotMessage("Welcome to the **AI Learning Explainer**! Use the structured inputs above to get the best explanation for any academic concept. **Start by selecting your Task, Format, and Style!**");
+            } else if (mode === 'guidance') {
+                modeNameDisplay.textContent = 'Local Guidance & Career Guide (SDG 8)';
+                structuredInput.classList.add('hidden');
+                modeGuidanceBtn.classList.remove('bg-green-600');
+                modeGuidanceBtn.classList.add('bg-green-800');
+                modeExplainerBtn.classList.remove('bg-indigo-800');
+                modeExplainerBtn.classList.add('bg-indigo-600');
+                appendBotMessage("Welcome to the **Local Guidance Bot**! Ask about Goan job market trends, local government schemes, or specific skill development opportunities in Goa. I will use real-time data to help you.");
+            } else {
+                 modeNameDisplay.textContent = 'Menu';
+                 structuredInput.classList.add('hidden');
+                 modeExplainerBtn.classList.add('bg-indigo-600');
+                 modeExplainerBtn.classList.remove('bg-indigo-800');
+                 modeGuidanceBtn.classList.add('bg-green-600');
+                 modeGuidanceBtn.classList.remove('bg-green-800');
+                 document.getElementById("initial-message").textContent = "Namaste! I am your AI assistant. Choose a mode above to begin.";
+            }
+        }
+
+        modeExplainerBtn.addEventListener('click', () => setMode('explainer'));
+        modeGuidanceBtn.addEventListener('click', () => setMode('guidance'));
+        clearChatBtn.addEventListener('click', () => {
+            chatHistory = [];
+            setMode(currentMode);
+        });
+
+        // --- MESSAGE DISPLAY UTILITIES ---
+
+        function appendMessage(sender, message) {
+            const isBot = sender === 'bot';
+            const messageEl = document.createElement('div');
+            messageEl.className = `flex ${isBot ? 'justify-start' : 'justify-end'}`;
+
+            const contentEl = document.createElement('div');
+            contentEl.className = `p-3 rounded-xl max-w-3xl shadow-sm ${
+                isBot ? 'bg-indigo-100 text-indigo-800' : 'bg-gray-800 text-white'
+            }`;
+            
+            // Basic Markdown to HTML conversion for strong emphasis and newlines
+            let formattedMessage = message.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            formattedMessage = formattedMessage.replace(/\n/g, '<br>');
+
+            contentEl.innerHTML = isBot ? `<p class="font-bold">Goa Skill-Bot:</p><p>${formattedMessage}</p>` : `<p>${formattedMessage}</p>`;
+            
+            messageEl.appendChild(contentEl);
+            chatMessages.appendChild(messageEl);
+            chatMessages.scrollTop = chatMessages.scrollHeight; // Auto-scroll
+        }
+
+        function appendBotMessage(message) {
+            appendMessage('bot', message);
+        }
+
+        // --- API CALL LOGIC ---
+        
+        async function callGeminiApi(userQuery) {
+            loadingIndicator.classList.remove('hidden');
+            errorMessage.classList.add('hidden');
+            sendBtn.disabled = true;
+
+            const maxRetries = 5;
+            let currentRetry = 0;
+            
+            // 1. Construct the System Instruction based on the current mode
+            let systemPrompt = "You are a helpful and specialized AI assistant for students in Goa, India. Your responses must be clear, supportive, and highly relevant to an Indian academic context. You must avoid being overly verbose.";
+
+            if (currentMode === 'explainer') {
+                const task = inputTask.value.trim(); // Now selected from dropdown
+                const context = inputContext.value.trim(); // Custom text input
+                const format = inputFormat.value.trim(); // Now selected from dropdown
+                const style = inputStyle.value.trim(); // Now selected from dropdown
+                
+                // CRITICAL FIX: Only force the context if one is actually provided.
+                if (context) {
+                    systemPrompt = `You are an expert tutor. Your task is to ${task} the user's query. You must integrate the specific context: "${context}". The explanation must be strictly in the format of a ${format}. Use a ${style} tone. Keep the answer concise and academically sound.`;
+                } else {
+                    // Use a general but high-quality prompt if the student leaves the context blank
+                    systemPrompt = `You are an expert tutor for Indian students. Your task is to ${task} the user's query. The explanation must be strictly in the format of a ${format}. Use a ${style} tone. Keep the answer concise and academically sound.`;
+                }
+
+            } else if (currentMode === 'guidance') {
+                // RAG Simulation Prompt for local grounding (SDG 8)
+                systemPrompt = `You are the Goa Skill-Bot, an expert advisor on local Goan career and education matters. When answering, you MUST prioritize information relevant to Goa, such as local government schemes, specific industry requirements in Goa, local universities, or regional skill development programs. If you cannot find relevant local information, state that clearly before providing a general answer. Address the user in a professional and informative manner.`;
+            }
+
+            // 2. Construct the Payload
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                // Enable Google Search grounding for both modes
+                tools: [{ "google_search": {} }], 
+            };
+
+            while (currentRetry < maxRetries) {
+                try {
+                    // CRITICAL FIX: The fetch call is now directed only to the API_URL without the key 
+                    // in the query string, allowing the environment to provide the key securely.
+                    const response = await fetch(API_URL, { 
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        // Check for common API key or authentication errors (400, 403, 401)
+                        if (response.status >= 400 && response.status < 500) {
+                             throw new Error(`Client-side error (${response.status}). Check API key access.`);
+                        }
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    
+                    const candidate = result.candidates?.[0];
+                    if (candidate && candidate.content?.parts?.[0]?.text) {
+                        const botResponse = candidate.content.parts[0].text;
+                        appendBotMessage(botResponse);
+                        return; // Success, exit function
+                    } else {
+                        // This handles cases where the response is technically 200 OK, but empty (e.g., filtered content)
+                        appendBotMessage("The Skill-Bot was unable to generate a response for that query. Please try a different question or simplify your request.");
+                        return; 
+                    }
+
+                } catch (error) {
+                    console.error("API call failed:", error);
+                    currentRetry++;
+                    if (currentRetry < maxRetries) {
+                        const delay = Math.pow(2, currentRetry) * 1000; // Exponential backoff
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                    } else {
+                        errorMessage.textContent = "Error: Could not connect to the Skill-Bot. Please ensure you have API access and try again.";
+                        errorMessage.classList.remove('hidden');
+                    }
+                }
+            }
+        }
+
+
+        // --- EVENT HANDLERS ---
+        
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const query = userQueryInput.value.trim();
+
+            if (currentMode === 'menu') {
+                errorMessage.textContent = "Please select a mode (Learning Explainer or Guidance) to begin your query.";
+                errorMessage.classList.remove('hidden');
+                return;
+            }
+
+            if (!query) return;
+
+            // Clear structured inputs after grabbing the data
+            // We intentionally leave these blank fields alone to be reused
+            // inputTask.value = '';
+            // inputContext.value = '';
+            // inputFormat.value = '';
+            // inputStyle.value = '';
+            
+            userQueryInput.value = '';
+            
+            appendMessage('user', query);
+            
+            await callGeminiApi(query);
+
+            loadingIndicator.classList.add('hidden');
+            sendBtn.disabled = false;
+        });
+
+        // Set initial mode to 'explainer' on load
+        window.onload = () => {
+             setMode('explainer');
+        };
+
+        // Resize textarea automatically
+        userQueryInput.addEventListener('input', function () {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+
+    </script>
+</body>
+</html>
+
